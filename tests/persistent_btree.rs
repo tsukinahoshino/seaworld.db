@@ -3,8 +3,11 @@
 use std::{
     fs,
     path::PathBuf,
-    process::Command,
     sync::atomic::{AtomicU64, Ordering},
+};
+#[cfg(feature = "crash-test")]
+use std::{
+    process::Command,
     thread,
     time::{Duration, Instant},
 };
@@ -211,6 +214,7 @@ fn integrity_report_and_backup_restore_preserve_a_consistent_indexed_state() {
     assert_index_matches_scan(&restored_db, CompareOp::Eq, 42);
 }
 
+#[cfg(feature = "crash-test")]
 fn prepare_indexed_database(path: &PathBuf) {
     let mut database = Database::create(path).unwrap();
     database.create_collection("users").unwrap();
@@ -221,6 +225,7 @@ fn prepare_indexed_database(path: &PathBuf) {
     database.close().unwrap();
 }
 
+#[cfg(feature = "crash-test")]
 fn kill_index_writer(temp: &TempDatabase, point: &str) {
     let _ = fs::remove_file(&temp.ready_path);
     let mut child = Command::new(env!("CARGO_BIN_EXE_crash_writer"))
@@ -249,6 +254,7 @@ fn kill_index_writer(temp: &TempDatabase, point: &str) {
     }
 }
 
+#[cfg(feature = "crash-test")]
 fn assert_old_indexed_value(path: &PathBuf) {
     let database = Database::open(path).unwrap();
     assert_eq!(
@@ -263,6 +269,7 @@ fn assert_old_indexed_value(path: &PathBuf) {
     assert_index_matches_scan(&database, CompareOp::Eq, 2);
 }
 
+#[cfg(feature = "crash-test")]
 #[test]
 fn incomplete_index_root_publication_recovers_to_the_old_committed_state() {
     for point in [

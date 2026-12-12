@@ -5,10 +5,14 @@
 
 use std::{
     fs,
-    path::{Path, PathBuf},
-    process::Command,
+    path::PathBuf,
     sync::atomic::{AtomicU64, Ordering},
     thread,
+};
+#[cfg(feature = "crash-test")]
+use std::{
+    path::Path,
+    process::Command,
     time::{Duration, Instant},
 };
 
@@ -255,11 +259,13 @@ fn concurrent_compactions_to_one_target_publish_exactly_one_verified_copy() {
     assert_eq!(rows(&copy), expected);
 }
 
+#[cfg(feature = "crash-test")]
 struct Outcome {
     killed: bool,
     exit_code: Option<i32>,
 }
 
+#[cfg(feature = "crash-test")]
 fn run_compact_verified(
     source: &Path,
     target: &Path,
@@ -304,6 +310,7 @@ fn run_compact_verified(
     }
 }
 
+#[cfg(feature = "crash-test")]
 fn assert_source_intact(source: &Path, source_bytes: &[u8], expected: &[(i64, Document)]) {
     assert_eq!(fs::read(source).unwrap(), source_bytes);
     let reader = Database::open_reader(source).unwrap();
@@ -311,12 +318,14 @@ fn assert_source_intact(source: &Path, source_bytes: &[u8], expected: &[(i64, Do
     assert_eq!(rows(&reader), expected);
 }
 
+#[cfg(feature = "crash-test")]
 fn assert_valid_copy(target: &Path, expected: &[(i64, Document)]) {
     let copy = Database::open_reader(target).unwrap();
     copy.check_integrity().unwrap();
     assert_eq!(rows(&copy), expected);
 }
 
+#[cfg(feature = "crash-test")]
 #[test]
 fn killed_verified_compaction_never_publishes_a_partial_copy_or_changes_the_source() {
     let dir = TestDir::new();
@@ -360,6 +369,7 @@ fn killed_verified_compaction_never_publishes_a_partial_copy_or_changes_the_sour
     }
 }
 
+#[cfg(feature = "crash-test")]
 #[test]
 fn injected_directory_sync_failure_reports_an_error_and_keeps_the_source() {
     let dir = TestDir::new();
@@ -390,6 +400,7 @@ fn injected_directory_sync_failure_reports_an_error_and_keeps_the_source() {
     );
 }
 
+#[cfg(feature = "crash-test")]
 #[test]
 fn injected_reopen_failure_is_an_error_and_never_switches_or_deletes() {
     let dir = TestDir::new();
@@ -412,6 +423,7 @@ fn injected_reopen_failure_is_an_error_and_never_switches_or_deletes() {
     assert_valid_copy(&target, &expected);
 }
 
+#[cfg(feature = "crash-test")]
 #[test]
 fn killed_batched_index_creation_leaves_no_partial_index() {
     let dir = TestDir::new();
